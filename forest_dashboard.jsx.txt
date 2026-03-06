@@ -1,0 +1,375 @@
+import { useState, useMemo } from "react";
+import {
+  LineChart, Line, BarChart, Bar, ScatterChart, Scatter,
+  XAxis, YAxis, CartesianGrid, Tooltip, Legend,
+  ResponsiveContainer, Cell, PieChart, Pie, RadarChart,
+  PolarGrid, PolarAngleAxis, Radar
+} from "recharts";
+
+const RAW_DATA = [{"country":"Afghanistan","values":[1208.44,1208.44,1208.44,1208.44,1208.44],"proportion":1.85},{"country":"Albania","values":[788.8,769.3,782.07,789.19,788.9],"proportion":28.79},{"country":"Algeria","values":[1667.0,1579.0,1918.0,1956.0,1949.0],"proportion":0.82},{"country":"American Samoa","values":[18.07,17.73,17.43,17.28,17.13],"proportion":85.65},{"country":"Andorra","values":[16.0,16.0,16.0,16.0,16.0],"proportion":34.04},{"country":"Angola","values":[79262.78,77708.61,72158.0,69382.69,66607.38],"proportion":53.43},{"country":"Anguilla","values":[5.5,5.5,5.5,5.5,5.5],"proportion":61.11},{"country":"Antigua and Barbuda","values":[10.11,9.45,8.78,8.45,8.12],"proportion":18.45},{"country":"Argentina","values":[35204.0,33378.0,30214.0,29097.0,28573.0],"proportion":10.44},{"country":"Armenia","values":[334.73,332.64,330.56,329.52,328.47],"proportion":11.54},{"country":"Aruba","values":[0.42,0.42,0.42,0.42,0.42],"proportion":2.33},{"country":"Australia","values":[133882.2,131814.1,129546.1,133094.5,134005.1],"proportion":17.44},{"country":"Austria","values":[3775.67,3838.14,3863.2,3881.19,3899.15],"proportion":47.25},{"country":"Azerbaijan","values":[944.74,987.22,1032.49,1077.89,1131.77],"proportion":13.69},{"country":"Bahamas","values":[509.86,509.86,509.86,509.86,509.86],"proportion":50.94},{"country":"Bahrain","values":[0.22,0.37,0.52,0.6,0.7],"proportion":0.91},{"country":"Bangladesh","values":[1920.33,1920.33,1888.34,1883.4,1883.4],"proportion":14.47},{"country":"Barbados","values":[6.3,6.3,6.3,6.3,6.3],"proportion":14.65},{"country":"Belarus","values":[7780.0,8273.0,8630.0,8633.5,8767.6],"proportion":43.19},{"country":"Belgium","values":[677.4,667.3,689.87,689.3,689.3],"proportion":22.76},{"country":"Belize","values":[1600.03,1459.3,1391.39,1332.83,1277.05],"proportion":55.99},{"country":"Benin","values":[4835.15,4135.15,3635.15,3385.15,3135.15],"proportion":27.8},{"country":"Bhutan","values":[2506.72,2606.0,2705.29,2715.18,2725.08],"proportion":71.49},{"country":"Bolivia (Plurinational State of)","values":[57804.72,55101.39,53086.01,52027.22,50833.76],"proportion":46.92},{"country":"Bosnia and Herzegovina","values":[2210.0,2111.65,2102.66,2160.5,2187.91],"proportion":42.73},{"country":"Botswana","values":[18803.7,17620.7,16437.7,15846.2,15254.7],"proportion":26.92},{"country":"Brazil","values":[588898.0,551088.6,511580.7,503884.8,496619.6],"proportion":59.42},{"country":"Brunei Darussalam","values":[413.0,397.0,380.0,380.0,380.0],"proportion":72.11},{"country":"Bulgaria","values":[3327.0,3375.0,3737.0,3833.0,3893.0],"proportion":35.86},{"country":"Burkina Faso","values":[7716.6,7216.5,6716.5,6466.4,6216.4],"proportion":22.72},{"country":"Burundi","values":[276.48,193.94,193.94,279.64,279.64],"proportion":10.89},{"country":"Cambodia","values":[11004.79,10781.0,10589.23,8846.82,8068.37],"proportion":45.71},{"country":"Cameroon","values":[22500.0,21597.49,20900.48,20620.48,20340.48],"proportion":43.03},{"country":"Canada","values":[348272.93,347801.97,347322.21,347115.71,346928.1],"proportion":38.15},{"country":"Central African Republic","values":[23203.0,22903.0,22603.0,22453.0,22303.0],"proportion":35.8},{"country":"Chad","values":[6730.0,6353.0,5530.0,4890.0,4313.0],"proportion":3.43},{"country":"Chile","values":[15246.05,15817.06,16725.26,17596.08,18210.7],"proportion":24.49},{"country":"China","values":[157140.59,177000.55,200610.38,210294.25,219978.18],"proportion":23.34},{"country":"Colombia","values":[64958.14,62735.5,60807.79,60134.66,59141.91],"proportion":53.31},{"country":"Comoros","values":[46.06,41.68,37.3,35.11,32.92],"proportion":17.7},{"country":"Congo","values":[22315.0,22195.0,22075.0,22015.0,21946.0],"proportion":64.26},{"country":"Cook Islands","values":[14.91,15.57,15.59,15.59,15.59],"proportion":64.96},{"country":"Costa Rica","values":[2907.4,2857.22,2871.2,2953.03,3034.87],"proportion":59.44},{"country":"Côte d'Ivoire","values":[7850.86,5094.45,3965.58,3401.15,2836.71],"proportion":8.92},{"country":"Croatia","values":[1850.0,1885.0,1920.0,1922.0,1939.11],"proportion":34.65},{"country":"Cuba","values":[2058.0,2435.0,2932.0,3184.0,3242.0],"proportion":31.17},{"country":"Cyprus","values":[161.11,171.61,172.84,172.71,172.53],"proportion":18.67},{"country":"Czechia","values":[2629.42,2637.29,2657.38,2668.39,2677.09],"proportion":34.67},{"country":"Democratic People's Republic of Korea","values":[6912.03,6454.69,6242.39,6136.24,6030.09],"proportion":50.08},{"country":"Democratic Republic of the Congo","values":[150629.0,143899.0,137169.0,131662.12,126155.24],"proportion":55.65},{"country":"Denmark","values":[531.44,571.6,586.49,624.68,628.44],"proportion":14.97},{"country":"Djibouti","values":[5.6,5.6,5.6,5.6,5.8],"proportion":0.25},{"country":"Dominica","values":[50.31,47.87,47.87,47.87,47.87],"proportion":63.83},{"country":"Dominican Republic","values":[1594.89,1972.47,2073.12,2103.65,2144.1],"proportion":44.38},{"country":"Ecuador","values":[14632.21,13730.5,13028.19,12819.18,12497.83],"proportion":50.32},{"country":"Egypt","values":[43.81,59.21,65.64,48.42,44.98],"proportion":0.05},{"country":"El Salvador","values":[718.88,673.88,628.88,606.38,583.88],"proportion":28.18},{"country":"Equatorial Guinea","values":[2699.15,2615.58,2532.01,2490.22,2448.42],"proportion":87.29},{"country":"Eritrea","values":[1150.06,1118.46,1086.86,1071.06,1055.26],"proportion":10.45},{"country":"Estonia","values":[2205.9,2238.89,2336.02,2421.01,2438.4],"proportion":56.09},{"country":"Eswatini","values":[461.14,473.28,485.43,491.5,497.56],"proportion":28.93},{"country":"Ethiopia","values":[19258.5,18528.5,17798.5,17433.5,17068.5],"proportion":15.24},{"country":"Fiji","values":[939.69,1006.47,1073.24,1106.62,1140.02],"proportion":62.4},{"country":"Finland","values":[21875.33,22445.64,22242.0,22409.0,22409.0],"proportion":73.74},{"country":"France","values":[14436.0,15288.0,16419.0,16836.0,17253.0],"proportion":31.51},{"country":"French Guiana","values":[8125.0,8079.44,8036.5,8020.0,8002.85],"proportion":97.36},{"country":"Gabon","values":[23761.62,23700.0,23649.41,23590.0,23530.6],"proportion":91.32},{"country":"Gambia","values":[414.66,357.33,300.0,271.34,242.67],"proportion":23.98},{"country":"Georgia","values":[2752.3,2760.6,2822.4,2822.4,2822.4],"proportion":40.62},{"country":"Germany","values":[11300.0,11354.0,11409.0,11419.0,11419.0],"proportion":32.73},{"country":"Ghana","values":[9924.26,8848.61,7942.93,7880.44,7985.71],"proportion":35.1},{"country":"Greece","values":[3298.55,3600.23,3901.8,3901.8,3901.8],"proportion":30.27},{"country":"Guatemala","values":[4781.2,4209.2,3722.6,3585.8,3527.8],"proportion":32.92},{"country":"Guinea","values":[7276.0,6929.0,6569.0,6389.0,6189.0],"proportion":25.19},{"country":"Guinea-Bissau","values":[2233.33,2148.88,2064.43,2022.21,1980.01],"proportion":70.41},{"country":"Guyana","values":[18602.15,18564.22,18519.81,18461.36,18415.34],"proportion":93.55},{"country":"Haiti","values":[382.92,380.65,378.38,362.85,347.3],"proportion":12.6},{"country":"Honduras","values":[6987.78,6778.27,6575.47,6463.83,6359.26],"proportion":56.83},{"country":"Hungary","values":[1813.9,1921.17,2046.39,2060.82,2053.01],"proportion":22.68},{"country":"Iceland","values":[17.07,29.83,44.67,48.16,51.35],"proportion":0.51},{"country":"India","values":[63938.0,67591.0,69496.0,70828.0,72160.0],"proportion":24.27},{"country":"Indonesia","values":[118545.0,101280.0,99659.2,95027.9,92133.2],"proportion":49.07},{"country":"Iran (Islamic Republic of)","values":[9076.06,9325.66,10691.98,10691.98,10751.87],"proportion":6.6},{"country":"Iraq","values":[804.0,818.0,825.0,825.0,825.0],"proportion":1.9},{"country":"Ireland","values":[461.64,630.36,720.38,754.67,782.02],"proportion":11.35},{"country":"Italy","values":[7589.75,8369.25,9028.04,9297.08,9566.13],"proportion":32.52},{"country":"Jamaica","values":[521.28,521.0,558.45,577.46,596.89],"proportion":55.11},{"country":"Japan","values":[24950.0,24876.0,24966.0,24944.0,24935.0],"proportion":68.4},{"country":"Jordan","values":[97.5,97.5,97.5,97.5,97.5],"proportion":1.1},{"country":"Kazakhstan","values":[3162.24,3156.93,3082.18,3308.46,3454.68],"proportion":1.28},{"country":"Kenya","values":[3858.54,3961.19,3616.34,3522.41,3611.09],"proportion":6.34},{"country":"Lao People's Democratic Republic","values":[17843.0,17425.0,16940.5,16768.0,16595.5],"proportion":71.9},{"country":"Latvia","values":[3173.0,3241.0,3372.12,3391.44,3410.79],"proportion":54.85},{"country":"Lebanon","values":[139.7,138.18,137.35,140.33,143.33],"proportion":14.01},{"country":"Liberia","values":[8525.24,8222.64,7920.04,7768.74,7617.44],"proportion":79.08},{"country":"Libya","values":[217.0,217.0,217.0,217.0,217.0],"proportion":0.12},{"country":"Madagascar","values":[13693.45,13030.67,12561.98,12495.89,12429.81],"proportion":21.36},{"country":"Malawi","values":[3501.7,3081.7,2661.7,2451.7,2241.7],"proportion":23.78},{"country":"Malaysia","values":[20618.5,19691.35,18947.65,19464.22,19114.04],"proportion":58.18},{"country":"Mali","values":[13296.0,13296.0,13296.0,13296.0,13296.0],"proportion":10.9},{"country":"Marshall Islands","values":[9.4,9.4,9.4,9.4,9.4],"proportion":52.22},{"country":"Martinique","values":[47.84,48.74,50.29,51.29,52.29],"proportion":49.33},{"country":"Mauritania","values":[476.04,421.64,367.24,340.04,312.8],"proportion":0.3},{"country":"Mauritius","values":[41.07,41.93,38.39,38.3,38.77],"proportion":19.1},{"country":"Mexico","values":[70591.65,68381.35,66943.31,66330.91,65692.08],"proportion":33.79},{"country":"Micronesia (Federated States of)","values":[63.58,63.86,64.13,64.27,64.42],"proportion":92.03},{"country":"Mongolia","values":[14352.0,14263.9,14183.9,14178.33,14172.78],"proportion":9.12},{"country":"Montenegro","values":[626.0,626.0,827.0,827.0,827.0],"proportion":61.49},{"country":"Morocco","values":[5485.29,5506.54,5674.57,5684.69,5742.49],"proportion":12.87},{"country":"Mozambique","values":[43378.0,41188.0,38972.14,37940.0,36743.76],"proportion":46.73},{"country":"Myanmar","values":[39218.48,34868.11,31441.0,29992.44,28543.89],"proportion":43.71},{"country":"Namibia","values":[8769.17,8059.08,7348.99,6993.95,6638.9],"proportion":8.06},{"country":"Nepal","values":[5672.0,5780.76,5962.03,5962.03,5962.03],"proportion":41.59},{"country":"Netherlands","values":[345.33,359.5,373.48,364.83,369.5],"proportion":10.97},{"country":"New Zealand","values":[9372.27,9850.44,9848.12,9846.61,9892.59],"proportion":37.57},{"country":"Nicaragua","values":[6399.32,5399.32,4188.15,3907.53,3407.53],"proportion":28.32},{"country":"Niger","values":[1945.0,1328.1,1203.9,1141.8,1079.7],"proportion":0.85},{"country":"Nigeria","values":[26526.09,24893.04,23259.98,22443.45,21626.95],"proportion":23.75},{"country":"Norway","values":[12132.0,12113.0,12102.0,12141.0,12180.0],"proportion":40.05},{"country":"Pakistan","values":[4986.79,4511.26,4093.73,3932.6,3725.9],"proportion":4.83},{"country":"Palau","values":[38.15,39.58,40.56,40.99,41.41],"proportion":90.02},{"country":"Panama","values":[4607.4,4442.14,4327.99,4270.91,4213.84],"proportion":56.68},{"country":"Papua New Guinea","values":[36399.68,36277.97,36178.89,36024.42,35855.76],"proportion":79.18},{"country":"Paraguay","values":[25545.86,22991.65,19570.21,17498.94,16102.26],"proportion":40.53},{"country":"Peru","values":[76448.54,75297.83,74049.8,73194.53,72330.37],"proportion":56.51},{"country":"Philippines","values":[7778.81,7309.26,6839.72,7014.15,7188.59],"proportion":24.11},{"country":"Poland","values":[8882.0,9059.0,9329.0,9420.0,9483.0],"proportion":30.97},{"country":"Portugal","values":[3399.0,3281.0,3252.0,3312.0,3312.0],"proportion":36.15},{"country":"Puerto Rico","values":[320.33,429.15,491.45,493.88,496.33],"proportion":55.96},{"country":"Republic of Korea","values":[6551.0,6476.0,6387.0,6337.0,6287.0],"proportion":64.52},{"country":"Republic of Moldova","values":[325.4,344.4,374.5,386.4,386.5],"proportion":11.75},{"country":"Romania","values":[6371.0,6366.0,6515.0,6900.96,6929.05],"proportion":30.12},{"country":"Russian Federation","values":[808949.9,809268.5,815135.6,814930.46,815311.6],"proportion":49.78},{"country":"Rwanda","values":[317.0,287.0,265.0,270.0,276.0],"proportion":11.19},{"country":"Saudi Arabia","values":[977.0,977.0,977.0,977.0,977.0],"proportion":0.45},{"country":"Senegal","values":[9303.16,8853.16,8468.16,8268.16,8068.16],"proportion":41.91},{"country":"Serbia","values":[2313.0,2460.0,2713.0,2719.53,2722.65],"proportion":31.13},{"country":"Sierra Leone","values":[3126.7,2929.43,2732.16,2633.53,2534.88],"proportion":35.12},{"country":"Slovenia","values":[1188.0,1233.0,1247.0,1248.0,1237.83],"proportion":61.46},{"country":"Solomon Islands","values":[2544.91,2537.6,2530.28,2526.62,2522.97],"proportion":90.14},{"country":"Somalia","values":[8282.5,7515.0,6747.5,6363.75,5980.0],"proportion":9.53},{"country":"South Africa","values":[18142.09,17778.09,17414.09,17232.09,17050.09],"proportion":14.06},{"country":"South Sudan","values":[7157.0,7157.0,7157.0,7157.0,7157.0],"proportion":11.33},{"country":"Spain","values":[13904.66,17093.93,18545.34,18551.18,18572.17],"proportion":37.17},{"country":"Sri Lanka","values":[2350.33,2166.42,2103.62,2128.82,2113.02],"proportion":33.7},{"country":"Sudan","values":[23570.31,21826.16,20081.17,19209.93,18359.55],"proportion":9.84},{"country":"Suriname","values":[15377.63,15340.87,15299.86,15251.67,15196.29],"proportion":97.41},{"country":"Sweden","values":[28063.0,28163.0,28073.0,27980.0,27980.0],"proportion":68.69},{"country":"Switzerland","values":[1153.5,1196.18,1234.72,1251.91,1269.11],"proportion":32.11},{"country":"Syrian Arab Republic","values":[372.08,432.08,492.08,522.08,522.08],"proportion":2.84},{"country":"Thailand","values":[19361.0,18998.0,20073.0,20061.0,19873.0],"proportion":38.9},{"country":"Timor-Leste","values":[963.1,949.1,935.1,928.1,921.1],"proportion":61.94},{"country":"Togo","values":[1361.66,1268.46,1238.87,1224.07,1209.27],"proportion":22.23},{"country":"Turkey","values":[19783.48,20148.35,21083.08,21630.3,22220.36],"proportion":28.87},{"country":"Turkmenistan","values":[4127.0,4127.0,4127.0,4127.0,4127.0],"proportion":8.78},{"country":"Uganda","values":[3575.47,3162.95,2750.42,2544.16,2337.9],"proportion":11.66},{"country":"Ukraine","values":[9274.0,9510.0,9548.0,9657.0,9690.0],"proportion":16.73},{"country":"United Arab Emirates","values":[245.0,309.43,317.3,317.3,317.3],"proportion":4.47},{"country":"United Kingdom of Great Britain and Northern Ireland","values":[2778.0,2954.0,3059.0,3155.0,3190.0],"proportion":13.19},{"country":"United Republic of Tanzania","values":[57390.01,53670.01,49950.01,48090.0,45745.0],"proportion":51.64},{"country":"United States of America","values":[302450.0,303536.0,308720.0,310095.0,309795.0],"proportion":33.87},{"country":"Uruguay","values":[798.0,1369.0,1731.3,1920.0,2031.0],"proportion":11.6},{"country":"Uzbekistan","values":[2549.37,2961.46,3349.6,3549.4,3689.66],"proportion":8.67},{"country":"Venezuela (Bolivarian Republic of)","values":[52026.0,49151.0,47505.0,46683.0,46230.9],"proportion":52.41},{"country":"Viet Nam","values":[9375.96,11784.1,13388.06,14061.86,14643.09],"proportion":47.23},{"country":"Western Sahara","values":[665.1,669.31,665.11,664.7,665.07],"proportion":2.5},{"country":"Yemen","values":[549.0,549.0,549.0,549.0,549.0],"proportion":1.04},{"country":"Zambia","values":[47412.0,47054.0,46696.0,45755.1,44814.03],"proportion":60.28},{"country":"Zimbabwe","values":[18826.68,18365.98,17905.28,17674.93,17444.58],"proportion":45.09}];
+
+const YEARS = [1990, 2000, 2010, 2015, 2020];
+const YEAR_KEYS = ["forest_area_1990","forest_area_2000","forest_area_2010","forest_area_2015","forest_area_2020"];
+
+const GREEN_PALETTE = ["#1a6b3c","#2d9b5e","#52c97f","#80dfa0","#b4efc8","#d4f5de","#6ab187","#3d8b5e","#0f4c28","#4caf7d"];
+const LOSS_COLOR = "#e05c3a";
+const GAIN_COLOR = "#2d9b5e";
+
+const fmt = (n) => n >= 1000 ? `${(n/1000).toFixed(0)}K` : n?.toFixed(0);
+const fmtFull = (n) => n?.toLocaleString(undefined, {maximumFractionDigits: 0});
+
+export default function ForestDashboard() {
+  const [activeTab, setActiveTab] = useState("overview");
+  const [selectedCountries, setSelectedCountries] = useState(["Brazil","Russian Federation","Canada","China","Indonesia"]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showDropdown, setShowDropdown] = useState(false);
+
+  const allCountries = useMemo(() => RAW_DATA.map(d => d.country).sort(), []);
+
+  const filteredDropdown = useMemo(() =>
+    allCountries.filter(c =>
+      c.toLowerCase().includes(searchQuery.toLowerCase()) &&
+      !selectedCountries.includes(c)
+    ).slice(0, 10),
+    [searchQuery, allCountries, selectedCountries]
+  );
+
+  // Global trend
+  const globalTrend = useMemo(() =>
+    YEARS.map((y, i) => ({
+      year: y,
+      total: Math.round(RAW_DATA.reduce((s, d) => s + (d.values[i] || 0), 0))
+    })), []);
+
+  // Top 10 by 2020
+  const top10_2020 = useMemo(() =>
+    [...RAW_DATA]
+      .filter(d => d.values[4])
+      .sort((a,b) => b.values[4] - a.values[4])
+      .slice(0,10)
+      .map(d => ({ name: d.country.length > 20 ? d.country.slice(0,18)+"…" : d.country, value: d.values[4], fullName: d.country })),
+    []);
+
+  // Net change 1990-2020
+  const netChange = useMemo(() =>
+    RAW_DATA
+      .filter(d => d.values[0] && d.values[4])
+      .map(d => ({ country: d.country, change: d.values[4] - d.values[0] }))
+      .sort((a,b) => a.change - b.change),
+    []);
+
+  const top5Loss = netChange.slice(0,5);
+  const top5Gain = netChange.slice(-5).reverse();
+
+  // Selected country trend data
+  const trendData = useMemo(() =>
+    YEARS.map((y, i) => {
+      const pt = { year: y };
+      selectedCountries.forEach(c => {
+        const d = RAW_DATA.find(r => r.country === c);
+        if (d) pt[c] = d.values[i];
+      });
+      return pt;
+    }), [selectedCountries]);
+
+  // Proportion distribution buckets
+  const propBuckets = useMemo(() => {
+    const buckets = {"0-10%":0,"10-25%":0,"25-50%":0,"50-75%":0,"75-100%":0};
+    RAW_DATA.forEach(d => {
+      if (d.proportion == null) return;
+      if (d.proportion < 10) buckets["0-10%"]++;
+      else if (d.proportion < 25) buckets["10-25%"]++;
+      else if (d.proportion < 50) buckets["25-50%"]++;
+      else if (d.proportion < 75) buckets["50-75%"]++;
+      else buckets["75-100%"]++;
+    });
+    return Object.entries(buckets).map(([name, value]) => ({ name, value }));
+  }, []);
+
+  // Stats
+  const totalForest2020 = Math.round(RAW_DATA.reduce((s,d) => s + (d.values[4]||0), 0));
+  const totalForest1990 = Math.round(RAW_DATA.reduce((s,d) => s + (d.values[0]||0), 0));
+  const netGlobal = totalForest2020 - totalForest1990;
+  const highestProp = [...RAW_DATA].filter(d=>d.proportion).sort((a,b)=>b.proportion-a.proportion)[0];
+
+  const TABS = ["overview","trends","changes","explorer"];
+
+  return (
+    <div style={{ minHeight: "100vh", background: "#0a1f12", fontFamily: "'Georgia', serif", color: "#e8f5ec" }}>
+      {/* Header */}
+      <div style={{ background: "linear-gradient(135deg, #0d2b18 0%, #1a4d2e 50%, #0d2b18 100%)", borderBottom: "1px solid #2d6b40", padding: "28px 36px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 8 }}>
+          <div style={{ fontSize: 36 }}>🌲</div>
+          <div>
+            <h1 style={{ margin: 0, fontSize: 28, fontWeight: "bold", color: "#7ee8a2", letterSpacing: 1 }}>Global Forest Intelligence</h1>
+            <p style={{ margin: 0, fontSize: 13, color: "#86b899", letterSpacing: 2, textTransform: "uppercase" }}>Environmental Area Analysis · 1990 – 2020 · 236 Countries</p>
+          </div>
+        </div>
+        {/* Tabs */}
+        <div style={{ display: "flex", gap: 4, marginTop: 20 }}>
+          {TABS.map(t => (
+            <button key={t} onClick={() => setActiveTab(t)}
+              style={{
+                padding: "8px 20px", borderRadius: 6, border: "none", cursor: "pointer",
+                fontFamily: "inherit", fontSize: 13, letterSpacing: 1, textTransform: "capitalize",
+                background: activeTab === t ? "#2d9b5e" : "transparent",
+                color: activeTab === t ? "#fff" : "#86b899",
+                fontWeight: activeTab === t ? "bold" : "normal",
+                transition: "all 0.2s"
+              }}>
+              {t === "overview" ? "📊 Overview" : t === "trends" ? "📈 Trends" : t === "changes" ? "🔺 Gains & Losses" : "🔍 Explorer"}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div style={{ padding: "28px 36px" }}>
+
+        {/* KPI Cards */}
+        {activeTab === "overview" && (
+          <>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 16, marginBottom: 28 }}>
+              {[
+                { label: "Total Forest Area 2020", value: `${(totalForest2020/1000).toFixed(0)}M km²`, sub: "thousand km²", icon: "🌍" },
+                { label: "Net Change 1990→2020", value: `${netGlobal > 0 ? "+" : ""}${fmtFull(netGlobal)}`, sub: "thousand km²", icon: netGlobal < 0 ? "📉" : "📈", bad: netGlobal < 0 },
+                { label: "Countries Analyzed", value: "236", sub: "nations tracked", icon: "🏳️" },
+                { label: "Highest Forest Cover", value: highestProp?.country.slice(0,16), sub: `${highestProp?.proportion}% of land`, icon: "🏆" },
+              ].map((card, i) => (
+                <div key={i} style={{ background: "linear-gradient(135deg, #0f2d1a, #163a22)", border: "1px solid #2a5c38", borderRadius: 12, padding: "20px 22px" }}>
+                  <div style={{ fontSize: 26, marginBottom: 8 }}>{card.icon}</div>
+                  <div style={{ fontSize: 22, fontWeight: "bold", color: card.bad ? "#e07a5f" : "#7ee8a2", marginBottom: 4 }}>{card.value}</div>
+                  <div style={{ fontSize: 11, color: "#86b899", textTransform: "uppercase", letterSpacing: 1 }}>{card.label}</div>
+                  <div style={{ fontSize: 11, color: "#557a65", marginTop: 2 }}>{card.sub}</div>
+                </div>
+              ))}
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 20, marginBottom: 20 }}>
+              {/* Global trend */}
+              <div style={{ background: "#0f2d1a", border: "1px solid #2a5c38", borderRadius: 12, padding: 20 }}>
+                <h3 style={{ margin: "0 0 16px", color: "#7ee8a2", fontSize: 15 }}>🌐 Global Forest Area Over Time</h3>
+                <ResponsiveContainer width="100%" height={220}>
+                  <LineChart data={globalTrend}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#1a4d2e" />
+                    <XAxis dataKey="year" stroke="#557a65" tick={{ fill: "#86b899", fontSize: 12 }} />
+                    <YAxis stroke="#557a65" tick={{ fill: "#86b899", fontSize: 11 }} tickFormatter={v => `${(v/1000).toFixed(0)}M`} />
+                    <Tooltip contentStyle={{ background: "#0d2b18", border: "1px solid #2a5c38", borderRadius: 8, color: "#e8f5ec" }}
+                      formatter={(v) => [`${fmtFull(v)} thousand km²`, "Forest Area"]} />
+                    <Line type="monotone" dataKey="total" stroke="#52c97f" strokeWidth={3} dot={{ fill: "#52c97f", r: 5 }} />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+
+              {/* Forest cover proportion buckets */}
+              <div style={{ background: "#0f2d1a", border: "1px solid #2a5c38", borderRadius: 12, padding: 20 }}>
+                <h3 style={{ margin: "0 0 16px", color: "#7ee8a2", fontSize: 15 }}>🌿 Countries by Forest Cover %</h3>
+                <ResponsiveContainer width="100%" height={220}>
+                  <PieChart>
+                    <Pie data={propBuckets} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label={({name, value}) => `${name}: ${value}`} labelLine={{ stroke: "#2d9b5e" }}>
+                      {propBuckets.map((_, i) => <Cell key={i} fill={GREEN_PALETTE[i * 2]} />)}
+                    </Pie>
+                    <Tooltip contentStyle={{ background: "#0d2b18", border: "1px solid #2a5c38", color: "#e8f5ec" }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* Top 10 */}
+            <div style={{ background: "#0f2d1a", border: "1px solid #2a5c38", borderRadius: 12, padding: 20 }}>
+              <h3 style={{ margin: "0 0 16px", color: "#7ee8a2", fontSize: 15 }}>🏅 Top 10 Largest Forest Nations (2020)</h3>
+              <ResponsiveContainer width="100%" height={260}>
+                <BarChart data={top10_2020} layout="vertical" margin={{ left: 20 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1a4d2e" horizontal={false} />
+                  <XAxis type="number" stroke="#557a65" tick={{ fill: "#86b899", fontSize: 11 }} tickFormatter={fmt} />
+                  <YAxis type="category" dataKey="name" width={160} stroke="#557a65" tick={{ fill: "#b4efc8", fontSize: 11 }} />
+                  <Tooltip contentStyle={{ background: "#0d2b18", border: "1px solid #2a5c38", color: "#e8f5ec" }}
+                    formatter={(v,n,p) => [`${fmtFull(v)} thousand km²`, p.payload.fullName]} />
+                  <Bar dataKey="value" radius={[0, 4, 4, 0]}>
+                    {top10_2020.map((_, i) => <Cell key={i} fill={GREEN_PALETTE[i % GREEN_PALETTE.length]} />)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </>
+        )}
+
+        {/* TRENDS TAB */}
+        {activeTab === "trends" && (
+          <>
+            <div style={{ background: "#0f2d1a", border: "1px solid #2a5c38", borderRadius: 12, padding: 20, marginBottom: 20 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+                <h3 style={{ margin: 0, color: "#7ee8a2", fontSize: 15 }}>📈 Forest Area Trend by Country</h3>
+                <div style={{ position: "relative" }}>
+                  <input
+                    value={searchQuery}
+                    onChange={e => { setSearchQuery(e.target.value); setShowDropdown(true); }}
+                    onFocus={() => setShowDropdown(true)}
+                    placeholder="Add country..."
+                    style={{ background: "#163a22", border: "1px solid #2a5c38", borderRadius: 6, padding: "6px 12px", color: "#e8f5ec", fontSize: 13, fontFamily: "inherit", width: 180 }}
+                  />
+                  {showDropdown && filteredDropdown.length > 0 && (
+                    <div style={{ position: "absolute", top: "100%", right: 0, background: "#0f2d1a", border: "1px solid #2a5c38", borderRadius: 8, zIndex: 10, width: 220, maxHeight: 200, overflowY: "auto" }}>
+                      {filteredDropdown.map(c => (
+                        <div key={c} onClick={() => { setSelectedCountries(prev => [...prev, c]); setSearchQuery(""); setShowDropdown(false); }}
+                          style={{ padding: "8px 14px", cursor: "pointer", fontSize: 13, color: "#b4efc8", borderBottom: "1px solid #1a4d2e" }}
+                          onMouseEnter={e => e.target.style.background="#163a22"}
+                          onMouseLeave={e => e.target.style.background="transparent"}>
+                          {c}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+              {/* Selected tags */}
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 16 }}>
+                {selectedCountries.map((c, i) => (
+                  <span key={c} style={{ background: GREEN_PALETTE[i % GREEN_PALETTE.length] + "33", border: `1px solid ${GREEN_PALETTE[i % GREEN_PALETTE.length]}`, borderRadius: 20, padding: "3px 12px", fontSize: 12, color: "#e8f5ec", display: "flex", alignItems: "center", gap: 6 }}>
+                    {c}
+                    <span onClick={() => setSelectedCountries(p => p.filter(x => x !== c))} style={{ cursor: "pointer", opacity: 0.7 }}>✕</span>
+                  </span>
+                ))}
+              </div>
+              <ResponsiveContainer width="100%" height={320}>
+                <LineChart data={trendData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1a4d2e" />
+                  <XAxis dataKey="year" stroke="#557a65" tick={{ fill: "#86b899", fontSize: 12 }} />
+                  <YAxis stroke="#557a65" tick={{ fill: "#86b899", fontSize: 11 }} tickFormatter={fmt} />
+                  <Tooltip contentStyle={{ background: "#0d2b18", border: "1px solid #2a5c38", color: "#e8f5ec" }}
+                    formatter={(v) => [`${fmtFull(v)} thousand km²`]} />
+                  <Legend wrapperStyle={{ color: "#86b899", fontSize: 12 }} />
+                  {selectedCountries.map((c, i) => (
+                    <Line key={c} type="monotone" dataKey={c} stroke={GREEN_PALETTE[i % GREEN_PALETTE.length]} strokeWidth={2.5} dot={{ r: 4 }} connectNulls />
+                  ))}
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Bar comparison 2020 for selected */}
+            <div style={{ background: "#0f2d1a", border: "1px solid #2a5c38", borderRadius: 12, padding: 20 }}>
+              <h3 style={{ margin: "0 0 16px", color: "#7ee8a2", fontSize: 15 }}>📊 Side-by-Side Comparison (2020)</h3>
+              <ResponsiveContainer width="100%" height={260}>
+                <BarChart data={selectedCountries.map(c => {
+                  const d = RAW_DATA.find(r => r.country === c);
+                  return { name: c.length > 18 ? c.slice(0,16)+"…" : c, value: d?.values[4] || 0 };
+                })}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1a4d2e" />
+                  <XAxis dataKey="name" stroke="#557a65" tick={{ fill: "#86b899", fontSize: 11 }} />
+                  <YAxis stroke="#557a65" tick={{ fill: "#86b899", fontSize: 11 }} tickFormatter={fmt} />
+                  <Tooltip contentStyle={{ background: "#0d2b18", border: "1px solid #2a5c38", color: "#e8f5ec" }}
+                    formatter={(v) => [`${fmtFull(v)} thousand km²`, "Forest Area 2020"]} />
+                  <Bar dataKey="value" radius={[4, 4, 0, 0]}>
+                    {selectedCountries.map((_, i) => <Cell key={i} fill={GREEN_PALETTE[i % GREEN_PALETTE.length]} />)}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </>
+        )}
+
+        {/* CHANGES TAB */}
+        {activeTab === "changes" && (
+          <>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 20 }}>
+              {/* Top losers */}
+              <div style={{ background: "#0f2d1a", border: "1px solid #2a5c38", borderRadius: 12, padding: 20 }}>
+                <h3 style={{ margin: "0 0 16px", color: "#e07a5f", fontSize: 15 }}>🔻 Greatest Forest Loss (1990–2020)</h3>
+                {top5Loss.map((d, i) => (
+                  <div key={i} style={{ marginBottom: 12 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                      <span style={{ fontSize: 13, color: "#e8f5ec" }}>{d.country.length > 30 ? d.country.slice(0,28)+"…" : d.country}</span>
+                      <span style={{ fontSize: 13, color: "#e07a5f", fontWeight: "bold" }}>{fmtFull(Math.round(d.change))}</span>
+                    </div>
+                    <div style={{ background: "#163a22", borderRadius: 4, height: 8, overflow: "hidden" }}>
+                      <div style={{ height: "100%", background: LOSS_COLOR, width: `${Math.abs(d.change)/Math.abs(top5Loss[0].change)*100}%`, borderRadius: 4 }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Top gainers */}
+              <div style={{ background: "#0f2d1a", border: "1px solid #2a5c38", borderRadius: 12, padding: 20 }}>
+                <h3 style={{ margin: "0 0 16px", color: "#52c97f", fontSize: 15 }}>🔺 Greatest Forest Gain (1990–2020)</h3>
+                {top5Gain.map((d, i) => (
+                  <div key={i} style={{ marginBottom: 12 }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                      <span style={{ fontSize: 13, color: "#e8f5ec" }}>{d.country}</span>
+                      <span style={{ fontSize: 13, color: "#52c97f", fontWeight: "bold" }}>+{fmtFull(Math.round(d.change))}</span>
+                    </div>
+                    <div style={{ background: "#163a22", borderRadius: 4, height: 8, overflow: "hidden" }}>
+                      <div style={{ height: "100%", background: GAIN_COLOR, width: `${d.change/top5Gain[0].change*100}%`, borderRadius: 4 }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Full change bar chart top 20 */}
+            <div style={{ background: "#0f2d1a", border: "1px solid #2a5c38", borderRadius: 12, padding: 20 }}>
+              <h3 style={{ margin: "0 0 16px", color: "#7ee8a2", fontSize: 15 }}>↕️ Net Change 1990–2020: Biggest Movers (Top 10 each)</h3>
+              <ResponsiveContainer width="100%" height={340}>
+                <BarChart data={[...top5Loss, ...top5Gain.slice().reverse()].map(d => ({
+                  name: d.country.length > 22 ? d.country.slice(0,20)+"…" : d.country,
+                  change: Math.round(d.change),
+                  fill: d.change < 0 ? LOSS_COLOR : GAIN_COLOR
+                }))} layout="vertical" margin={{ left: 30 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1a4d2e" horizontal={false} />
+                  <XAxis type="number" stroke="#557a65" tick={{ fill: "#86b899", fontSize: 11 }} tickFormatter={v => v >= 0 ? `+${fmt(v)}` : fmt(v)} />
+                  <YAxis type="category" dataKey="name" width={170} stroke="#557a65" tick={{ fill: "#b4efc8", fontSize: 11 }} />
+                  <Tooltip contentStyle={{ background: "#0d2b18", border: "1px solid #2a5c38", color: "#e8f5ec" }}
+                    formatter={(v) => [`${v > 0 ? "+" : ""}${fmtFull(v)} thousand km²`, "Net Change"]} />
+                  <Bar dataKey="change" radius={[0, 4, 4, 0]}>
+                    {[...top5Loss, ...top5Gain.slice().reverse()].map((d, i) => (
+                      <Cell key={i} fill={d.change < 0 ? LOSS_COLOR : GAIN_COLOR} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </>
+        )}
+
+        {/* EXPLORER TAB */}
+        {activeTab === "explorer" && (
+          <>
+            <div style={{ background: "#0f2d1a", border: "1px solid #2a5c38", borderRadius: 12, padding: 20 }}>
+              <h3 style={{ margin: "0 0 6px", color: "#7ee8a2", fontSize: 15 }}>🔍 All Countries — Forest Area & Proportion (2020)</h3>
+              <p style={{ margin: "0 0 16px", color: "#86b899", fontSize: 12 }}>Scroll to explore. Sorted by 2020 forest area descending.</p>
+              <div style={{ overflowX: "auto" }}>
+                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+                  <thead>
+                    <tr style={{ borderBottom: "1px solid #2a5c38" }}>
+                      {["#","Country","1990","2000","2010","2015","2020","Cover %","Trend"].map(h => (
+                        <th key={h} style={{ padding: "8px 12px", textAlign: "left", color: "#52c97f", fontWeight: "bold", whiteSpace: "nowrap" }}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...RAW_DATA].filter(d=>d.values[4]).sort((a,b)=>b.values[4]-a.values[4]).map((d, i) => {
+                      const change = d.values[0] ? d.values[4] - d.values[0] : null;
+                      const trend = change === null ? "–" : change > 100 ? "▲" : change < -100 ? "▼" : "→";
+                      const trendColor = change > 100 ? "#52c97f" : change < -100 ? "#e07a5f" : "#86b899";
+                      return (
+                        <tr key={d.country} style={{ borderBottom: "1px solid #1a4d2e", background: i % 2 === 0 ? "transparent" : "#0d2b1888" }}>
+                          <td style={{ padding: "7px 12px", color: "#557a65" }}>{i+1}</td>
+                          <td style={{ padding: "7px 12px", color: "#e8f5ec", fontWeight: i < 10 ? "bold" : "normal" }}>{d.country}</td>
+                          {d.values.map((v, vi) => <td key={vi} style={{ padding: "7px 12px", color: "#b4efc8", textAlign: "right" }}>{v ? fmtFull(v) : "–"}</td>)}
+                          <td style={{ padding: "7px 12px", color: "#86b899", textAlign: "right" }}>{d.proportion ? `${d.proportion}%` : "–"}</td>
+                          <td style={{ padding: "7px 12px", color: trendColor, textAlign: "center", fontSize: 16 }}>{trend}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+
+      <div style={{ textAlign: "center", padding: "16px", color: "#2d6b40", fontSize: 11 }}>
+        Data: FAO Global Forest Resources Assessment · All areas in thousand km²
+      </div>
+    </div>
+  );
+}
