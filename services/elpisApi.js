@@ -1,121 +1,61 @@
-const safeJson = async (response, fallback) => {
-  if (!response.ok) return fallback;
+import { apiUrl } from './http';
+
+const fetchJson = async (path) => {
+  const response = await fetch(apiUrl(path));
+  if (!response.ok) {
+    let message = `Request failed: ${response.status}`;
+    try {
+      const payload = await response.json();
+      if (payload?.message) message = payload.message;
+      if (payload?.error) message = `${message} (${payload.error})`;
+    } catch {
+      // Keep default message.
+    }
+    throw new Error(message);
+  }
   return response.json();
 };
 
-const fetchElpisDatasets = async () => {
-  try {
-    const response = await fetch('/api/elpis/datasets');
-    const data = await safeJson(response, { datasets: [], count: 0 });
-    return {
-      datasets: Array.isArray(data.datasets) ? data.datasets : [],
-      count: Number(data.count) || 0,
-    };
-  } catch (_error) {
-    return { datasets: [], count: 0 };
-  }
+const getElpisDatasets = (refresh = false) =>
+  fetchJson(`/api/elpis/datasets?refresh=${refresh ? 'true' : 'false'}`);
+
+const getElpisDatasetPreview = (dataset, limit = 10, refresh = false) => {
+  const query = new URLSearchParams({
+    dataset,
+    limit: String(limit),
+    refresh: refresh ? 'true' : 'false',
+  }).toString();
+  return fetchJson(`/api/elpis/dataset-preview?${query}`);
 };
 
-const fetchElpisDatasetPreview = async (dataset, limit = 12) => {
-  if (!dataset) {
-    return { dataset: '', columns: [], rows: [], rowCount: 0, limit };
-  }
+const getElpisClimate = (scenario = 'current', refresh = false) =>
+  fetchJson(`/api/elpis/climate?scenario=${scenario}&refresh=${refresh ? 'true' : 'false'}`);
 
-  try {
-    const query = new URLSearchParams({ dataset, limit: String(limit) }).toString();
-    const response = await fetch(`/api/elpis/dataset-preview?${query}`);
-    return safeJson(response, { dataset, columns: [], rows: [], rowCount: 0, limit });
-  } catch (_error) {
-    return { dataset, columns: [], rows: [], rowCount: 0, limit };
-  }
+const getElpisForest = (country = '', refresh = false) => {
+  const params = new URLSearchParams({ refresh: refresh ? 'true' : 'false' });
+  if (country) params.set('country', country);
+  return fetchJson(`/api/elpis/forest?${params.toString()}`);
 };
 
-const fetchElpisClimate = async (scenario = 'current') => {
-  try {
-    const query = new URLSearchParams({ scenario }).toString();
-    const response = await fetch(`/api/elpis/climate?${query}`);
-    return safeJson(response, {
-      scenario,
-      predictions: {},
-      averageIndex: 0,
-      riskLevel: 'UNKNOWN',
-      modelCount: 0,
-    });
-  } catch (_error) {
-    return {
-      scenario,
-      predictions: {},
-      averageIndex: 0,
-      riskLevel: 'UNKNOWN',
-      modelCount: 0,
-    };
-  }
-};
+const getElpisForestCountries = (refresh = false) =>
+  fetchJson(`/api/elpis/forest-countries?refresh=${refresh ? 'true' : 'false'}`);
 
-const fetchElpisForest = async () => {
-  try {
-    const response = await fetch('/api/elpis/forest');
-    return safeJson(response, {
-      avgForest2030: 0,
-      deforestationRatePerYear: 0,
-      trend: [],
-      topLosses: [],
-    });
-  } catch (_error) {
-    return {
-      avgForest2030: 0,
-      deforestationRatePerYear: 0,
-      trend: [],
-      topLosses: [],
-    };
-  }
-};
+const getElpisCombined = (scenario = 'current', refresh = false) =>
+  fetchJson(`/api/elpis/combined?scenario=${scenario}&refresh=${refresh ? 'true' : 'false'}`);
 
-const fetchElpisCombined = async (scenario = 'current') => {
-  try {
-    const query = new URLSearchParams({ scenario }).toString();
-    const response = await fetch(`/api/elpis/combined?${query}`);
-    return safeJson(response, {
-      timestamp: null,
-      scenario,
-      overallRisk: 'UNKNOWN',
-      climate: null,
-      forest: null,
-    });
-  } catch (_error) {
-    return {
-      timestamp: null,
-      scenario,
-      overallRisk: 'UNKNOWN',
-      climate: null,
-      forest: null,
-    };
-  }
-};
+const getElpisSimulation = (scenario = 'current', steps = 20, refresh = false) =>
+  fetchJson(`/api/elpis/simulate?scenario=${scenario}&steps=${steps}&refresh=${refresh ? 'true' : 'false'}`);
 
-const fetchElpisSimulation = async (scenario = 'current', steps = 12) => {
-  try {
-    const query = new URLSearchParams({ scenario, steps: String(steps) }).toString();
-    const response = await fetch(`/api/elpis/simulation?${query}`);
-    return safeJson(response, {
-      scenario,
-      steps,
-      history: [],
-    });
-  } catch (_error) {
-    return {
-      scenario,
-      steps,
-      history: [],
-    };
-  }
-};
+const getElpisSolutions = (scenario = 'current', refresh = false) =>
+  fetchJson(`/api/elpis/solutions?scenario=${scenario}&refresh=${refresh ? 'true' : 'false'}`);
 
 export {
-  fetchElpisDatasets,
-  fetchElpisDatasetPreview,
-  fetchElpisClimate,
-  fetchElpisForest,
-  fetchElpisCombined,
-  fetchElpisSimulation,
+  getElpisDatasets,
+  getElpisDatasetPreview,
+  getElpisClimate,
+  getElpisForest,
+  getElpisForestCountries,
+  getElpisCombined,
+  getElpisSimulation,
+  getElpisSolutions,
 };

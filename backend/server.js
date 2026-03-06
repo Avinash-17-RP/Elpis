@@ -67,16 +67,15 @@ app.get('/api/elpis/datasets', async (req, res) => {
 
 app.get('/api/elpis/dataset-preview', async (req, res) => {
   try {
-    const dataset = String(req.query.dataset || '').trim();
-    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 200);
-    const forceRefresh = String(req.query.refresh || 'false').toLowerCase() === 'true';
-
+    const dataset = String(req.query.dataset || '');
+    const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 50);
     if (!dataset) {
       res.status(400).json({ message: 'Missing required query param: dataset' });
       return;
     }
 
-    const payload = await getElpisData({ mode: 'preview', dataset, limit, forceRefresh });
+    const forceRefresh = String(req.query.refresh || 'false').toLowerCase() === 'true';
+    const payload = await getElpisData({ mode: 'dataset-preview', dataset, limit, forceRefresh });
     res.json(payload);
   } catch (error) {
     res.status(500).json({ message: 'Failed to load Elpis dataset preview', error: error.message });
@@ -94,10 +93,21 @@ app.get('/api/elpis/climate', async (req, res) => {
   }
 });
 
+app.get('/api/elpis/forest-countries', async (req, res) => {
+  try {
+    const forceRefresh = String(req.query.refresh || 'false').toLowerCase() === 'true';
+    const payload = await getElpisData({ mode: 'forest-countries', forceRefresh });
+    res.json(payload);
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to load forest countries', error: error.message });
+  }
+});
+
 app.get('/api/elpis/forest', async (req, res) => {
   try {
     const forceRefresh = String(req.query.refresh || 'false').toLowerCase() === 'true';
-    const payload = await getElpisData({ mode: 'forest', forceRefresh });
+    const country = req.query.country || null;
+    const payload = await getElpisData({ mode: 'forest', country, forceRefresh });
     res.json(payload);
   } catch (error) {
     res.status(500).json({ message: 'Failed to run Elpis forest prediction', error: error.message });
@@ -115,11 +125,23 @@ app.get('/api/elpis/combined', async (req, res) => {
   }
 });
 
-app.get('/api/elpis/simulation', async (req, res) => {
+app.get('/api/elpis/solutions', async (req, res) => {
   try {
-    const steps = Math.min(Math.max(Number(req.query.steps) || 5, 1), 50);
+    const scenario = String(req.query.scenario || 'current');
     const forceRefresh = String(req.query.refresh || 'false').toLowerCase() === 'true';
-    const payload = await getElpisData({ mode: 'simulate', steps, forceRefresh });
+    const payload = await getElpisData({ mode: 'solutions', scenario, forceRefresh });
+    res.json(payload);
+  } catch (error) {
+    res.status(500).json({ message: 'Failed to generate AI solutions', error: error.message });
+  }
+});
+
+app.get('/api/elpis/simulate', async (req, res) => {
+  try {
+    const scenario = String(req.query.scenario || 'current');
+    const steps = Math.min(Math.max(Number(req.query.steps) || 20, 1), 100);
+    const forceRefresh = String(req.query.refresh || 'false').toLowerCase() === 'true';
+    const payload = await getElpisData({ mode: 'simulate', scenario, steps, forceRefresh });
     res.json(payload);
   } catch (error) {
     res.status(500).json({ message: 'Failed to run Elpis simulation', error: error.message });

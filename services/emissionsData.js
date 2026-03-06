@@ -1,3 +1,5 @@
+import { apiUrl } from './http';
+
 const cleanseNumber = (value) => {
   if (value === undefined || value === null) return null;
   const trimmed = String(value).replace(/[…]/g, '...').trim();
@@ -55,7 +57,7 @@ const computeSummary = (rows) => {
 };
 
 const loadEmissionsDataFromCsv = async () => {
-  const response = await fetch('/data/CH4_N2O_Emissions.csv');
+  const response = await fetch(apiUrl('/data/CH4_N2O_Emissions.csv'));
   if (!response.ok) throw new Error('Failed to load emissions dataset');
   const text = await response.text();
   const rows = parseCsv(text).filter((r) => r.country && r.country !== '');
@@ -64,7 +66,7 @@ const loadEmissionsDataFromCsv = async () => {
 
 const loadEmissionsData = async () => {
   try {
-    const response = await fetch('/api/emissions/summary');
+    const response = await fetch(apiUrl('/api/emissions/summary'));
     if (!response.ok) throw new Error('API request failed');
     const data = await response.json();
     if (!data?.summary || !Array.isArray(data?.topCountries)) throw new Error('Invalid API response');

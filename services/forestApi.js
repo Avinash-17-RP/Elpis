@@ -1,3 +1,5 @@
+import { apiUrl } from './http';
+
 const emptyForestPayload = {
   years: [1990, 2000, 2010, 2015, 2020],
   data: [],
@@ -11,7 +13,7 @@ const emptyForestPayload = {
 };
 
 const loadForestDashboardData = async () => {
-  const response = await fetch('/api/forest/dashboard');
+  const response = await fetch(apiUrl('/api/forest/dashboard'));
   if (!response.ok) {
     throw new Error('Failed to load forest dashboard data from backend');
   }

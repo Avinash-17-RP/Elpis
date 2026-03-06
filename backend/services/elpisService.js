@@ -21,33 +21,28 @@ const parseJson = (stdout) => {
   try {
     return JSON.parse(text);
   } catch {
-    const firstObj = text.indexOf('{');
-    const firstArr = text.indexOf('[');
-    const candidates = [firstObj, firstArr].filter((idx) => idx >= 0);
-    const start = candidates.length ? Math.min(...candidates) : -1;
-    const endObj = text.lastIndexOf('}');
-    const endArr = text.lastIndexOf(']');
-    const end = Math.max(endObj, endArr);
-
+    // Some scripts may print logs before JSON. Extract the last JSON object block.
+    const start = text.indexOf('{');
+    const end = text.lastIndexOf('}');
     if (start >= 0 && end > start) {
-      const maybeJson = text.slice(start, end + 1);
-      try {
-        return JSON.parse(maybeJson);
-      } catch {
-        throw new Error('Elpis bridge returned invalid JSON');
-      }
+      const jsonText = text.slice(start, end + 1);
+      return JSON.parse(jsonText);
     }
-
     throw new Error('Elpis bridge returned invalid JSON');
   }
 };
 
-const runBridge = async ({ mode, scenario, dataset, limit, steps }) => {
+const runBridge = async ({ mode, scenario, dataset, limit, steps, country }) => {
   const args = ['--mode', mode];
   if (scenario) args.push('--scenario', scenario);
   if (dataset) args.push('--dataset', dataset);
-  if (limit) args.push('--limit', String(limit));
-  if (steps) args.push('--steps', String(steps));
+  if (limit !== null && limit !== undefined && limit !== '' && Number.isFinite(Number(limit))) {
+    args.push('--limit', String(limit));
+  }
+  if (steps !== null && steps !== undefined && steps !== '' && Number.isFinite(Number(steps))) {
+    args.push('--steps', String(steps));
+  }
+  if (country) args.push('--country', country);
 
   const { stdout, stderr } = await execFileAsync(pythonCommand, [bridgeScript, ...args], {
     cwd: elpisDir,
@@ -62,10 +57,11 @@ const runBridge = async ({ mode, scenario, dataset, limit, steps }) => {
   return parseJson(stdout);
 };
 
-const getCacheKey = ({ mode, scenario, dataset, limit, steps }) => `${mode}:${scenario || 'na'}:${dataset || 'na'}:${limit || 'na'}:${steps || 'na'}`;
+const getCacheKey = ({ mode, scenario, dataset, limit, steps, country }) =>
+  `${mode}:${scenario || 'na'}:${dataset || 'na'}:${limit || 'na'}:${steps || 'na'}:${country || 'na'}`;
 
-const getElpisData = async ({ mode, scenario = null, dataset = null, limit = null, steps = null, forceRefresh = false }) => {
-  const key = getCacheKey({ mode, scenario, dataset, limit, steps });
+const getElpisData = async ({ mode, scenario = null, dataset = null, limit = null, steps = null, country = null, forceRefresh = false }) => {
+  const key = getCacheKey({ mode, scenario, dataset, limit, steps, country });
   const now = Date.now();
 
   if (!forceRefresh && cache.has(key)) {
@@ -75,7 +71,7 @@ const getElpisData = async ({ mode, scenario = null, dataset = null, limit = nul
     }
   }
 
-  const data = await runBridge({ mode, scenario, dataset, limit, steps });
+  const data = await runBridge({ mode, scenario, dataset, limit, steps, country });
   cache.set(key, { ts: now, data });
   return data;
 };
